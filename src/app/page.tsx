@@ -1,103 +1,136 @@
+// app/page.tsx
+import CityPreview from "./cities/CityPreview";
 import Image from "next/image";
 
-export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+interface HomeHero {
+  prefix_title: string;
+  headline: string;
+  subheadline: string;
+  paragraph: string;
+  testimonial_head: string;
+  testimonial_quote: string;
+  testimonials?: Testimonial[];
+
+  backgroundImage?: { url: string };
+}
+
+interface HomePageData {
+  home_hero: HomeHero;
+}
+
+interface Testimonial {
+  authorName: string;
+  authorAvatar?: { url: string };
+  text: string;
+}
+
+
+
+
+
+export default async function HomePage() {
+  
+ const res = await fetch(
+  `${process.env.NEXT_PUBLIC_PAYLOAD_URL}/pages?where[pageType][equals]=home&limit=1`,
+  { cache: "no-store" }
+);
+
+
+
+  if (!res.ok) {
+    throw new Error("Failed to fetch homepage data");
+  }
+
+  const data = await res.json();
+
+  // Quick debug log to see the fetched data
+  console.log("Fetched homepage data:", JSON.stringify(data, null, 2));
+
+  const CMS_URL = process.env.NEXT_PUBLIC_PAYLOAD_URL?.replace(/\/api$/, "") || "";
+  const home: HomePageData = data.docs[0];
+
+  console.log(home);
+  console.log(home?.home_hero);
+
+
+  const bgUrl = home?.home_hero?.backgroundImage?.url
+    ? `${CMS_URL}${home.home_hero.backgroundImage.url}`
+    : null;
+  
+  console.log("Background URL:", bgUrl);
+  console.log("First testimonial avatar URL:", home.home_hero.testimonials?.[0]?.authorAvatar?.url);
+
+
+  return (
+    <main>
+      <section
+  className="relative flex items-center justify-between h-[80vh] px-8 md:px-14"
+  style={{
+    backgroundImage: bgUrl ? `url(${bgUrl})` : undefined,
+    backgroundSize: "cover",
+    backgroundPosition: "center",
+  }}
+>
+  {/* Dark overlay */}
+  <div className="absolute inset-0 bg-black/50"></div>
+
+  {/* Left content */}
+  <div className="relative z-10 max-w-xl text-white space-y-4">
+    <p className="text-sm md:text-base tracking-widest uppercase text-gray-200 mb-2">{home.home_hero.prefix_title}</p>
+    <h2 className="text-2xl md:text-3xl lg:text-4xl font-semibold font-serif leading-snug text-white">{home.home_hero.subheadline}</h2>
+
+    <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold font-serif text-yellow-400 drop-shadow-lg mt-2">
+      {home.home_hero.headline}
+    </h1>
+    <p className="text-base md:text-lg mt-4 mb-8 max-w-xl text-gray-100">{home.home_hero.paragraph}</p>
+  </div>
+
+  {/* Right info box */}
+  <div className="relative z-10 bg-white text-black p-6 rounded-xl shadow-lg w-72 md:w-96">
+    <h3 className="text-lg md:text-xl font-semibold mb-3 text-gray-800">{home.home_hero.testimonial_head}</h3>
+    <p className="text-gray-600 text-sm mb-4">{home.home_hero.testimonial_quote}</p>
+    <div className="flex -space-x-3 mt-4">
+  {home.home_hero.testimonials?.length ? (
+    home.home_hero.testimonials.map((t, i) => (
+      <Image
+        key={i}
+        src={
+          t.authorAvatar?.url
+            ? t.authorAvatar.url.startsWith("http")
+              ? t.authorAvatar.url
+              : `${CMS_URL}${t.authorAvatar.url}` // Now safely adds /api/media/...
+            : '/placeholder.png'
+        }
+        alt={t.authorName || 'Author'}
+        width={40}
+        height={40}
+        className="rounded-full border-2 border-white shadow-sm"
+      />
+    ))
+  ) : (
+    <Image
+      src="/placeholder.png"
+      alt="Author"
+      width={40}
+      height={40}
+      className="rounded-full border-2 border-white shadow-sm"
+    />
+  )}
+</div>
+
+
+  </div>
+</section>
+
+
+      
+
+      <div className="container mx-auto px-4">
+        <h2 className="section-title text-3xl font-bold text-center mb-6">Explore Cities</h2>
+        <CityPreview />
+      </div>
+    </main>
   );
 }
+
