@@ -4,7 +4,14 @@ const nextConfig: NextConfig = {
   /* config options here */
    reactStrictMode: true,
   images: {
-    domains: ['nomadsupabase.vercel.app'], // add your CMS host here
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'nomadblob.vercel.app',
+        port: '',
+        pathname: '/api/media/file/**',
+      },
+    ],
   },
 };
 

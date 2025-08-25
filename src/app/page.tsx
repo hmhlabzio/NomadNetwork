@@ -1,6 +1,7 @@
 // app/page.tsx
 import CityPreview from "./cities/CityPreview";
 import Image from "next/image";
+import LifestyleMeter from "./components/LifestyleMeter";
 
 
 interface HomeHero {
@@ -76,7 +77,7 @@ export default async function HomePage() {
   <div className="absolute inset-0 bg-black/50"></div>
 
   {/* Left content */}
-  <div className="relative z-10 max-w-xl text-white space-y-4">
+  <div className="relative z-10 max-w-xl text-white space-y-4 mt-20">
     <p className="text-sm md:text-base tracking-widest uppercase text-gray-200 mb-2">{home.home_hero.prefix_title}</p>
     <h2 className="text-2xl md:text-3xl lg:text-4xl font-semibold font-serif leading-snug text-white">{home.home_hero.subheadline}</h2>
 
@@ -130,7 +131,8 @@ export default async function HomePage() {
         <h2 className="section-title text-3xl font-bold text-center mb-6">Explore Cities</h2>
         <CityPreview />
       </div>
+
+      <LifestyleMeter />
     </main>
   );
 }
-
